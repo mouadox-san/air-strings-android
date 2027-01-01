@@ -1,0 +1,7 @@
+build/
+node_modules/
+*.apk
+*.idsig
+# The key that signs updates: never publish it
+*.jks
+*.keystore

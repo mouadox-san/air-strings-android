@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src blob:; connect-src 'self' blob: data:; style-src 'self' 'unsafe-inline'">
+<title>Air Strings</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: Fraunces; font-style: normal; font-weight: 100 900; src: url(vendor/fraunces-latin-opsz-normal.woff2) format('woff2'); }
+  @font-face { font-family: Fraunces; font-style: italic; font-weight: 100 900; src: url(vendor/fraunces-latin-opsz-italic.woff2) format('woff2'); }
+  :root { color-scheme: dark; --paper: #05060a; --ink: #f3f1ec; --indigo: #aa78ff; --rose: #ff5aa0;
+    font-family: Fraunces, Georgia, serif; -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--paper); color: var(--ink); overflow: hidden; touch-action: manipulation; }
+  body:not(.playing) #play, .playing #intro { display: none; }
+
+  #intro { height: 100%; display: grid; grid-template-columns: 1fr 1.15fr; gap: 5vw; align-items: center; padding: 16px 5vw; overflow: auto; }
+  h1 { font-size: clamp(2.8rem, 9.5vw, 6rem); font-weight: 300; font-style: italic; line-height: .95; margin: 0; letter-spacing: -.03em; }
+  .string { position: relative; height: 2px; margin: 24px 6px; background: #fff; box-shadow: 0 0 6px var(--rose), 0 0 22px var(--indigo); }
+  .string::before, .string::after { content: ""; position: absolute; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px 3px currentColor; }
+  .string::before { left: -6px; color: var(--rose); }
+  .string::after { right: -6px; color: var(--indigo); }
+  .lede { font-size: 1.1rem; line-height: 1.4; margin: 0; }
+  ol { padding-left: 1.2em; margin: 0 0 18px; font-size: 1rem; line-height: 1.42; }
+  li { margin: 7px 0; padding-left: 4px; }
+  button { font: inherit; color: var(--ink); cursor: pointer; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row button { min-height: 48px; border-radius: 999px; border: 1.5px solid var(--ink); background: none; padding: 0 22px; }
+  .row button:disabled { opacity: .45; }
+  #camera { background: var(--ink); color: var(--paper); }
+  #status { min-height: 1.4em; margin: 12px 0 0; color: var(--rose); font-style: italic; line-height: 1.4; }
+
+  #play { height: 100%; display: grid; grid-template-columns: 1fr auto; }
+  #box { min-width: 0; min-height: 0; overflow: hidden; display: grid; place-items: center; }
+  #stage { display: block; touch-action: none; position: relative; }
+  #stage, #cam { grid-area: 1 / 1; }
+  #cam { transform: scaleX(-1); object-fit: fill; }
+  #tools { display: flex; }
+  .col { width: 92px; height: 100%; display: flex; flex-direction: column; padding: 4px; gap: 4px; }
+  .col button { flex: 1; min-height: 0; border: 0; border-radius: 12px; background: #15161f; font-size: .92rem; line-height: 1.1; padding: 2px 4px; }
+  .col button:active { background: #34364a; }
+  .col button.on { background: var(--ink); color: var(--paper); }
+  body:not(.more) #extra { display: none; }
+  .more #more { background: #34364a; }
+</style>
+</head>
+<body>
+  <main id="intro">
+    <div>
+      <h1>Air Strings</h1>
+      <div class="string"></div>
+      <p class="lede">Draw strings of light in the air and play them with your fingers.</p>
+    </div>
+    <div>
+      <ol>
+        <li>Hold the phone or stand it up, with your free hand in view.</li>
+        <li>Pinch thumb and index finger, hold for a moment, then drag. Longer strings sound lower. Two hands pulling apart works too.</li>
+        <li>Open your fingers to let go, then flick across the string to play it.</li>
+      </ol>
+      <div class="row">
+        <button id="camera">Start camera</button>
+        <button id="touch">Play by touch</button>
+      </div>
+      <p id="status" role="status"></p>
+    </div>
+  </main>
+  <div id="play">
+    <div id="box"><canvas id="stage"></canvas></div>
+    <div id="tools">
+      <div class="col" id="extra">
+        <button id="key">Key</button>
+        <button id="look">Look</button>
+        <button id="camera-toggle">Camera picture</button>
+        <button id="slider">Range slider</button>
+        <button id="save">Save picture</button>
+        <button id="debug">Tracking info</button>
+      </div>
+      <div class="col">
+        <button id="mode">Touch: draw</button>
+        <button id="song">Runaway</button>
+        <button id="sound">Sound</button>
+        <button id="undo">Undo</button>
+        <button id="clear">Clear</button>
+        <button id="more">More</button>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
