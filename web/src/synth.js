@@ -92,6 +92,8 @@ export class Synth {
 
   async start() {
     if (!this.ctx) {
+      // On an iPhone, sound even when the ring switch is on silent, as music apps do.
+      if (navigator.audioSession) navigator.audioSession.type = 'playback';
       const ctx = (this.ctx = new AudioContext({ latencyHint: 'balanced' /* a little more buffer: a busy phone crackles without it */ }));
       this.master = new GainNode(ctx, { gain: 0.8 });
       const limiter = new DynamicsCompressorNode(ctx, { threshold: -12, ratio: 8, attack: 0.003, release: 0.2 });

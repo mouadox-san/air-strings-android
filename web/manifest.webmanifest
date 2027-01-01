@@ -1,0 +1,12 @@
+{
+  "name": "Air Strings",
+  "short_name": "Air Strings",
+  "description": "Draw strings of light in the air and play them with your hand.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#05060a",
+  "theme_color": "#05060a",
+  "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }]
+}

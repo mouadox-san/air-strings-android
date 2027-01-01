@@ -1,14 +1,24 @@
-# Air Strings for Android
+# Air Strings for Android and iPhone
 
 Draw strings of light in the air and play them with your fingers, using only the phone's front camera.
 
-This is an Android version of [Air Strings](https://github.com/AlapanMondal/air-strings) by Alapan Mondal.
-Everything is bundled, so it works offline, and the camera picture never leaves the phone.
+[![Playing strings by touch](docs/demo.gif)](docs/demo.mp4)
+
+*Playing by touch. [Watch it with sound](docs/demo.mp4).*
+
+![The start screen](docs/start-screen.jpg)
+
+This is a phone version of [Air Strings](https://github.com/AlapanMondal/air-strings) by Alapan Mondal.
+On Android everything is bundled, so it works offline. On both, the camera picture never leaves the phone.
 
 ## Install
 
-Build `air-strings.apk` as described below, open it on the phone and allow the install.
+**Android:** download `air-strings.apk` from the [latest release](https://github.com/mouadox-san/air-strings-android/releases/latest), open it on the phone and allow the install.
 It needs Android 10 or later and an up-to-date Android System WebView.
+
+**iPhone:** open **https://mouadox-san.github.io/air-strings-android/** in Safari and allow the camera.
+To keep it like an app, tap **Share > Add to Home Screen**. It is a web app, not an App Store app, and needs iOS 17 or later for hand tracking.
+After you have played once with the camera, it also opens offline. It uses the web hand tracker, so its speed depends on the phone.
 
 ## Play
 
@@ -23,7 +33,8 @@ You can also draw and strum by touch. **More > Tracking info** shows the trackin
 - Hand tracking runs as a small native program (C++ with ncnn), because it was too slow inside a WebView
 - It tunes itself to the phone's processor, and strums still count at about 4 frames a second
 - One hand is enough to draw a string
-- Touch controls, a landscape phone layout, and no network access
+- Touch controls and a landscape phone layout
+- The Android app has no network access
 
 ## Build
 
@@ -38,7 +49,7 @@ The first build creates `signing.jks`. Keep it private: an update only installs 
 
 | Path | What it is |
 |---|---|
-| `web/` | The instrument. Gesture settings are in `TUNING` in `web/src/instrument.js`, songs in `web/src/songs.js` |
+| `web/` | The instrument, which is also the iPhone version, published by `.github/workflows/pages.yml`. Gesture settings are in `TUNING` in `web/src/instrument.js`, songs in `web/src/songs.js` |
 | `java/` | The Android shell: full screen, camera permission, saving pictures, blocking the network |
 | `native/` | The hand tracker, its models, and `build.sh` to rebuild it |
 | `test/` | Gesture tests: `node --test test/*.js` |

@@ -5,6 +5,8 @@ import { RUNAWAY, layout } from './songs.js';
 
 const VENDOR = new URL('../vendor/mediapipe/', import.meta.url);
 
+const inApp = Boolean(window.AirStringsApp); // the Android app; otherwise a browser, such as Safari on an iPhone
+
 const $ = id => document.getElementById(id);
 const canvas = $('stage');
 const renderer = new Renderer(canvas);
@@ -195,16 +197,21 @@ async function loadWebTracker() {
 }
 
 function explain(err) {
-  if (err.name === 'NotAllowedError') return 'Camera access is off. Allow it in Settings > Apps > Air Strings > Permissions, then try again.';
+  if (err.name === 'NotAllowedError') return inApp
+    ? 'Camera access is off. Allow it in Settings > Apps > Air Strings > Permissions, then try again.'
+    : 'Camera access is off. Allow the camera for this site in the browser’s settings, then reload the page.';
   if (err.name === 'NotFoundError') return 'No front camera found. You can still play by touch.';
   if (err.name === 'NotReadableError') return 'The camera is in use by another app. Close that app, then try again.';
   return `Couldn’t start hand tracking: ${err.message}`;
 }
 
-const openCamera = () => navigator.mediaDevices.getUserMedia({
-  // Small, because the picture is only a dim background and the model sees less anyway.
-  video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 30 }, facingMode: 'user' },
-});
+const openCamera = async () => {
+  if (!navigator.mediaDevices) throw new Error('this browser gives no access to the camera.');
+  return navigator.mediaDevices.getUserMedia({
+    // Small, because the picture is only a dim background and the model sees less anyway.
+    video: { width: { ideal: 640 }, height: { ideal: 360 }, frameRate: { ideal: 30 }, facingMode: 'user' },
+  });
+};
 
 async function startCamera() {
   const buttons = [$('camera'), $('touch')];
@@ -339,6 +346,19 @@ async function startTouch() {
   renderer.say('Drag to draw a string. Tap “Touch: draw” to switch to playing.');
 }
 
+// In a browser: the share sheet on phones (Save Image is in it), a download elsewhere.
+async function sharePicture(url) {
+  const bytes = Uint8Array.from(atob(url.split(',')[1]), c => c.charCodeAt(0));
+  const file = new File([bytes], 'air-strings.png', { type: 'image/png' });
+  try {
+    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file] });
+    const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+    renderer.say('Picture downloaded');
+  } catch (err) { if (err.name !== 'AbortError') { console.error(err); renderer.say('Could not save the picture'); } }
+}
+
 const actions = {
   mode() {
     if (mode === 'play' && instrument.locked) return renderer.say('Clear the song first to draw your own strings');
@@ -376,7 +396,9 @@ const actions = {
     renderer.say(`${RUNAWAY.title}: play the string that pulses`);
   },
   save() {
-    const saved = window.AirStringsApp?.savePicture(renderer.picture(video).split(',')[1]);
+    const picture = renderer.picture(video);
+    if (!inApp) return sharePicture(picture);
+    const saved = window.AirStringsApp.savePicture(picture.split(',')[1]);
     renderer.say(saved ? 'Saved to Pictures/Air Strings' : 'Could not save the picture');
   },
 };
@@ -386,3 +408,6 @@ addEventListener('resize', () => renderer.resize(aspect()));
 screen.orientation?.addEventListener('change', () => { for (const wait of [300, 1000, 2500]) setTimeout(() => tracking?.look?.(), wait); });
 $('camera').addEventListener('click', startCamera);
 $('touch').addEventListener('click', startTouch);
+// iPhones silence a page after a call or a trip to another app until the next touch.
+addEventListener('pointerdown', () => { if (synth.ctx && synth.ctx.state !== 'running') synth.ctx.resume(); });
+if (!inApp && navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(err => console.warn('No offline copy', err));
